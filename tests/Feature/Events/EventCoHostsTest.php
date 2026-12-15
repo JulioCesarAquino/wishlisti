@@ -57,7 +57,7 @@ class EventCoHostsTest extends TestCase
 
         Livewire::test(ManageEventCoHosts::class, ['record' => $this->event->getRouteKey()])
             ->callAction(TestAction::make('addCoHost')->table(), ['email' => 'ninguem@example.com'])
-            ->assertNotified('Não encontramos uma conta com esse e-mail. A pessoa precisa ter uma conta no Wishlisti (pedindo um convite na página inicial).');
+            ->assertNotified('Não encontramos uma conta com esse e-mail. A pessoa precisa criar uma conta no Wishlisti primeiro, em '.route('sign-up').'.');
 
         $this->assertSame(0, $this->event->coHosts()->count());
         $this->assertSame(2, User::count());

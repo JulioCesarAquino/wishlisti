@@ -138,9 +138,18 @@ class EventShareMessageTest extends TestCase
     public function test_without_a_message_a_guest_still_gets_their_personal_link(): void
     {
         $event = Event::factory()->create(['title' => 'Maria Julia', 'slug' => 'maju']);
+        $event->grantFeature(Feature::GuestList);
         $guest = $event->guests()->create(['name' => 'Bia']);
 
         $this->assertSame('Maria Julia — '.url("/maju/c/{$guest->invite_code}"), $event->shareText($guest));
+    }
+
+    public function test_personal_links_are_part_of_the_guest_list_premium(): void
+    {
+        $event = Event::factory()->create(['title' => 'Maria Julia', 'slug' => 'maju']);
+        $guest = $event->guests()->create(['name' => 'Bia']);
+
+        $this->assertSame('Maria Julia — '.url('/maju'), $event->shareText($guest));
     }
 
     public function test_without_the_guest_list_premium_the_message_isnt_used(): void

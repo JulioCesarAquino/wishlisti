@@ -67,7 +67,7 @@ class ManageEventAlbums extends ManageRelatedRecords
     public function getSubheading(): ?string
     {
         if (! $this->isFree()) {
-            return 'Com mais de um álbum, cada um aparece na página como um cartão com a capa na frente. Com um só, as fotos aparecem direto. Arraste as linhas para mudar a ordem.';
+            return "Premium: {$this->event()->photoCount()} de {$this->event()->photoLimit()} fotos no evento. Com mais de um álbum, cada um aparece na página como um cartão com a capa na frente. Com um só, as fotos aparecem direto. Arraste as linhas para mudar a ordem.";
         }
 
         $count = $this->event()->photoCount();
@@ -78,7 +78,7 @@ class ManageEventAlbums extends ManageRelatedRecords
             ? ' Os álbuns que você já criou continuam na página, mas novos álbuns precisam do Premium.'
             : '';
 
-        return "Plano gratuito: {$count} de {$limit} fotos, numa galeria só.{$albums} Álbuns e fotos sem limite fazem parte do Premium.".$this->retentionNotice();
+        return "Plano gratuito: {$count} de {$limit} fotos, numa galeria só.{$albums} Álbuns e até ".PlatformSettings::premiumPhotoLimit().' fotos fazem parte do Premium.'.$this->retentionNotice();
     }
 
     /**
@@ -154,7 +154,7 @@ class ManageEventAlbums extends ManageRelatedRecords
                     ->label('Fotos')
                     ->helperText(fn (?EventAlbum $record): string => $this->isFree()
                         ? "Arraste para mudar a ordem. No plano gratuito, até {$this->event()->photoLimit()} fotos no evento."
-                        : 'Arraste para mudar a ordem. A primeira foto é a capa, a não ser que você escolha outra abaixo.')
+                        : "Arraste para mudar a ordem. A primeira foto é a capa, a não ser que você escolha outra abaixo. Até {$this->event()->photoLimit()} fotos no evento.")
                     ->image()
                     ->disk('public')
                     ->directory('events/gallery')
@@ -181,7 +181,7 @@ class ManageEventAlbums extends ManageRelatedRecords
                     ->maxSize(20 * 1024)
                     ->maxFiles(fn (?EventAlbum $record): ?int => $this->maxFiles($record))
                     ->validationMessages([
-                        'max' => EventAlbum::limitMessage((int) $this->event()->photoLimit()),
+                        'max' => EventAlbum::limitMessage((int) $this->event()->photoLimit(), ! $this->isFree()),
                     ]),
                 Radio::make('cover_photo')
                     ->label('Capa do álbum')

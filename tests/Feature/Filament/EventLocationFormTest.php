@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\Premium\Feature;
 use App\Filament\Resources\Events\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Events\Pages\EditEventLocation;
 use App\Models\Events\Event;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -105,6 +107,7 @@ class EventLocationFormTest extends TestCase
     {
         $host = User::factory()->create(['is_admin' => false]);
         $event = Event::factory()->withLocation()->create(['user_id' => $host->id]);
+        $event->grantFeature(Feature::Locations);
 
         $this->actingAs($host);
 
@@ -141,6 +144,7 @@ class EventLocationFormTest extends TestCase
     public function test_locations_with_the_same_name_get_distinct_links(): void
     {
         $event = Event::factory()->create();
+        $event->grantFeature(Feature::Locations);
 
         $first = $event->locations()->create(['name' => 'Festa', 'address' => 'Salão Azul']);
         $second = $event->locations()->create(['name' => 'Festa', 'address' => 'Salão Verde']);
@@ -167,5 +171,49 @@ class EventLocationFormTest extends TestCase
         auth()->logout();
 
         $this->get("/{$event->slug}")->assertInertia(fn ($page) => $page->where('event.show_location_shortcut', false));
+    }
+
+    public function test_a_free_event_has_a_single_location(): void
+    {
+        $host = User::factory()->create(['is_admin' => false]);
+        $event = Event::factory()->withLocation()->create(['user_id' => $host->id]);
+        $this->actingAs($host);
+
+        Livewire::test(EditEventLocation::class, ['record' => $event->getRouteKey()])
+            ->fillForm(['locations' => [
+                ['name' => 'Cerimônia', 'address' => 'Igreja Matriz'],
+                ['name' => 'Festa', 'address' => 'Salão Azul'],
+            ]])
+            ->call('save')
+            ->assertHasFormErrors(['locations']);
+
+        $this->assertSame(1, $event->locations()->count());
+    }
+
+    public function test_the_server_refuses_a_second_location_without_the_premium(): void
+    {
+        $event = Event::factory()->withLocation()->create();
+
+        $this->expectException(ValidationException::class);
+
+        $event->locations()->create(['name' => 'Festa', 'address' => 'Salão Azul']);
+    }
+
+    public function test_locations_from_the_premium_stay_after_it_ends_but_no_new_ones(): void
+    {
+        $event = Event::factory()->create();
+        $event->grantFeature(Feature::Locations);
+        $event->locations()->create(['name' => 'Cerimônia', 'address' => 'Igreja']);
+        $event->locations()->create(['name' => 'Festa', 'address' => 'Salão']);
+        $event->featureGrants()->update(['expires_at' => now()->subDay()]);
+        $event = $event->fresh();
+
+        $this->assertSame(2, $event->locationLimit());
+        $this->assertFalse($event->canAddLocation());
+    }
+
+    public function test_the_feature_comes_with_the_premium_plan(): void
+    {
+        $this->assertContains(Feature::Locations, config('premium.event_features'));
     }
 }

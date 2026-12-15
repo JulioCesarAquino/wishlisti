@@ -145,8 +145,21 @@ class PurchaseEventPremium extends Page
                 ->color('gray');
         }
 
+        // After the event: what's left to buy is the keepsake.
+        if ($event->hasEnded() && ! $event->keepsPhotos()) {
+            $endsOn = $event->photosDeleteOn();
+
+            return Callout::make('Guarde a lembrança do evento por '.self::formattedPrice())
+                ->description(($event->hasExpired()
+                    ? "A página saiu do ar para os convidados em {$endsOn?->format('d/m/Y')}. "
+                    : ($endsOn ? "No plano gratuito, a página e as fotos saem do ar em {$endsOn->format('d/m/Y')}. " : ''))
+                    .'Com o Premium, a página e as fotos ficam no ar para sempre. Pagamento único, sem mensalidade.')
+                ->icon(Heroicon::OutlinedHeart)
+                ->warning();
+        }
+
         return Callout::make('Wishlisti Premium por '.self::formattedPrice())
-            ->description("Pagamento único para este evento, sem mensalidade. Os recursos são liberados assim que o pagamento é aprovado e valem até {$graceDays} dias depois da data do evento.")
+            ->description("Pagamento único para este evento, sem mensalidade. Os recursos são liberados assim que o pagamento é aprovado e valem até {$graceDays} dias depois da data do evento. A página e as fotos ficam guardadas para sempre.")
             ->icon(Heroicon::OutlinedSparkles)
             ->warning();
     }

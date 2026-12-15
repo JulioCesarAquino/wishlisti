@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Events\Events\Pages;
 
+use App\Enums\Premium\Feature;
 use App\Filament\Resources\Events\Events\EventResource;
 use App\Filament\Resources\Events\Events\Pages\Concerns\HasEventHeaderActions;
 use App\Models\Events\Event;
@@ -66,7 +67,9 @@ class ManageEventCoHosts extends ManageRelatedRecords
     {
         $owner = $this->event()->user;
 
-        return "Quem cuida deste evento com {$owner->name} ({$owner->email}), o dono. Co-anfitriões editam tudo do evento, menos esta lista, e não podem mandá-lo para a lixeira.";
+        $limit = $this->event()->hasFeature(Feature::CoHosts) ? '' : ' No plano gratuito, o evento tem um co-anfitrião; mais pessoas fazem parte do Premium.';
+
+        return "Quem cuida deste evento com {$owner->name} ({$owner->email}), o dono. Co-anfitriões editam tudo do evento, menos esta lista, e não podem mandá-lo para a lixeira.{$limit}";
     }
 
     public function table(Table $table): Table
@@ -89,7 +92,7 @@ class ManageEventCoHosts extends ManageRelatedRecords
                     ->label('Adicionar co-anfitrião')
                     ->icon(Heroicon::OutlinedUserPlus)
                     ->visible(fn (): bool => $this->canManage())
-                    ->modalDescription('Informe o e-mail da conta da pessoa no Wishlisti. Quem ainda não tem conta precisa pedir um convite primeiro.')
+                    ->modalDescription('Informe o e-mail da conta da pessoa no Wishlisti. Quem ainda não tem conta cria uma grátis, em poucos minutos.')
                     ->schema([
                         TextInput::make('email')
                             ->label('E-mail')
@@ -119,9 +122,10 @@ class ManageEventCoHosts extends ManageRelatedRecords
         $user = User::query()->where('email', mb_strtolower(trim($email)))->first();
 
         $error = match (true) {
-            $user === null => 'Não encontramos uma conta com esse e-mail. A pessoa precisa ter uma conta no Wishlisti (pedindo um convite na página inicial).',
+            $user === null => 'Não encontramos uma conta com esse e-mail. A pessoa precisa criar uma conta no Wishlisti primeiro, em '.route('sign-up').'.',
             $event->isOwnedBy($user) => 'Essa conta já é a dona do evento.',
             $event->coHosts()->whereKey($user->id)->exists() => 'Essa pessoa já é co-anfitriã do evento.',
+            ! $event->canAddCoHost() => 'No plano gratuito, o evento tem um co-anfitrião. Mais pessoas fazem parte do Premium.',
             default => null,
         };
 

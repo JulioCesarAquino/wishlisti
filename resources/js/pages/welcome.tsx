@@ -42,6 +42,7 @@ type Props = {
         premium_price: number;
         free_gift_limit: number;
         free_photo_limit: number;
+        premium_photo_limit: number;
     };
 };
 
@@ -439,7 +440,7 @@ export default function Welcome({ demos, pricing }: Props) {
                                     <FloatingToast
                                         icon={Gift}
                                         title="Presente recebido via Pix"
-                                        text="Jantar romântico · R$ 350,00"
+                                        text="Passeio de barco · R$ 480,00"
                                         className="top-64 -right-44"
                                         delay="1.5s"
                                     />
@@ -646,7 +647,7 @@ export default function Welcome({ demos, pricing }: Props) {
                                         {[
                                             'Página com capa, cores e contagem regressiva',
                                             'Confirmação de presença com acompanhantes',
-                                            'Mapa e "como chegar" para cada local',
+                                            'Mapa e "como chegar" do local da festa',
                                             `Lista com até ${pricing.free_gift_limit} presentes do catálogo, para entregar pessoalmente`,
                                             `Galeria com até ${pricing.free_photo_limit} fotos`,
                                         ].map((item) => (
@@ -684,9 +685,13 @@ export default function Welcome({ demos, pricing }: Props) {
                                             'Tudo do grátis',
                                             'Presentes por Pix, cartão ou boleto, direto na sua conta Mercado Pago',
                                             'Presentes do seu jeito, cotas e lista sem limite',
-                                            'Lista nominal de convidados e convite com o nome de cada um',
+                                            'Lista nominal de convidados e link pessoal de convite para cada um',
+                                            'Vários locais, como cerimônia e festa, cada um com mapa',
                                             'Mural de recados',
-                                            'Álbuns de fotos sem limite',
+                                            'Fontes especiais e página sem a marca Wishlisti',
+                                            'Quantos coanfitriões quiser',
+                                            'Página e fotos guardadas para sempre',
+                                            `Álbuns com até ${pricing.premium_photo_limit} fotos`,
                                             'Agenda de contatos para os próximos eventos',
                                         ].map((item) => (
                                             <li

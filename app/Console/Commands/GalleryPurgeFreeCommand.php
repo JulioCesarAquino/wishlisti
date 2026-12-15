@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
  * go soon, and deletes those whose day has come (see Event::photosDeleteOn()).
  */
 #[Signature('gallery:purge-free')]
-#[Description('Avisa e apaga as fotos dos eventos gratuitos depois do prazo após o evento')]
+#[Description('Avisa os anfitriões e apaga as fotos dos eventos gratuitos depois do prazo após o evento (a página sai do ar no mesmo dia)')]
 class GalleryPurgeFreeCommand extends Command
 {
     public function handle(FreeGalleryPurgeService $service): int
@@ -24,7 +24,10 @@ class GalleryPurgeFreeCommand extends Command
         Event::query()
             ->where('is_demo', false)
             ->whereNotNull('event_date')
-            ->whereHas('albums', fn ($albums) => $albums->whereNotNull('photos'))
+            // Photos to delete, or a page whose hosts weren't warned yet.
+            ->where(fn ($query) => $query
+                ->whereHas('albums', fn ($albums) => $albums->whereNotNull('photos'))
+                ->orWhere(fn ($query) => $query->where('is_published', true)->whereNull('photos_purge_warned_at')))
             ->with(['albums', 'user', 'coHosts'])
             ->chunkById(50, function ($events) use ($service, &$warned, &$deleted): void {
                 foreach ($events as $event) {

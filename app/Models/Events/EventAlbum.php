@@ -2,6 +2,7 @@
 
 namespace App\Models\Events;
 
+use App\Enums\Premium\Feature;
 use App\Services\Events\EventGalleryService;
 use Database\Factories\Events\EventAlbumFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,7 +15,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * A photo album of the event's gallery. Free events have a single one,
  * shown as a plain gallery, up to the free photo limit; more albums, and
- * more photos, are premium (see Event::photoLimit(), canCreateAlbum()).
+ * more photos (up to the Premium's limit), are premium (see Event::photoLimit(),
+ * canCreateAlbum()).
  *
  * @property int $id
  * @property int $event_id
@@ -82,14 +84,16 @@ class EventAlbum extends Model
 
         if ($after > $limit && $after > $before) {
             throw ValidationException::withMessages([
-                'photos' => self::limitMessage($limit),
+                'photos' => self::limitMessage($limit, $this->event->hasFeature(Feature::Albums)),
             ]);
         }
     }
 
-    public static function limitMessage(int $limit): string
+    public static function limitMessage(int $limit, bool $premium = false): string
     {
-        return "O plano gratuito permite até {$limit} fotos por evento. Remova alguma foto ou contrate o Premium para ter álbuns e fotos sem limite.";
+        return $premium
+            ? "O Premium permite até {$limit} fotos por evento. Remova alguma foto para enviar outras."
+            : "O plano gratuito permite até {$limit} fotos por evento. Remova alguma foto ou contrate o Premium para ter álbuns e mais fotos.";
     }
 
     protected function casts(): array

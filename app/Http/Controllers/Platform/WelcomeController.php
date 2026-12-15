@@ -40,6 +40,7 @@ class WelcomeController extends Controller
                 'premium_price' => PlatformSettings::premiumPrice(),
                 'free_gift_limit' => (int) config('premium.free_gift_limit'),
                 'free_photo_limit' => PlatformSettings::freePhotoLimit(),
+                'premium_photo_limit' => PlatformSettings::premiumPhotoLimit(),
             ],
         ])->withViewData('share', [
             'title' => 'Wishlisti: a página do seu evento',

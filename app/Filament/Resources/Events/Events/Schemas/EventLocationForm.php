@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Events\Events\Schemas;
 
+use App\Enums\Premium\Feature;
+use App\Models\Events\Event;
 use App\Models\Events\EventLocation;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
@@ -53,12 +55,17 @@ class EventLocationForm
                 ->reorderable()
                 ->minItems(1)
                 ->defaultItems(1)
+                // Free events: one location (or the ones they already have).
+                ->maxItems(fn (?Event $record): ?int => $record ? $record->locationLimit() : 1)
+                ->validationMessages(['max' => EventLocation::LIMIT_MESSAGE])
                 ->addActionLabel('Adicionar localização')
                 ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
                 ->collapsible()
                 ->columns(2)
                 ->columnSpanFull()
-                ->helperText('Cerimônia e festa em lugares diferentes? Cadastre cada uma: na página do evento, elas aparecem na aba Localização, e cada uma tem um link próprio para compartilhar.')
+                ->helperText(fn (?Event $record): string => $record?->hasFeature(Feature::Locations)
+                    ? 'Cerimônia e festa em lugares diferentes? Cadastre cada uma: na página do evento, elas aparecem na aba Localização, e cada uma tem um link próprio para compartilhar.'
+                    : 'No plano gratuito, o evento tem um local. Cerimônia e festa em lugares diferentes, cada uma com mapa e link próprio, fazem parte do Premium.')
                 ->schema(self::locationComponents()),
         ];
     }

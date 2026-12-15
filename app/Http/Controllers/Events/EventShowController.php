@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Events;
 
 use App\Enums\Events\PageSection;
 use App\Enums\Premium\Feature;
+use App\Filament\Resources\Events\Events\EventResource;
 use App\Http\Controllers\Controller;
 use App\Models\Events\Event;
 use App\Models\Events\EventAppearance;
@@ -35,6 +36,16 @@ class EventShowController extends Controller
         EventGalleryService $gallery,
         ?EventLocation $location = null,
     ): Response|RedirectResponse {
+        // A free event's page, past its days after the event: a short notice
+        // for guests (the hosts still see it, in preview).
+        if ($event->is_published && ! $event->isArchived() && $event->hasExpired() && ! $event->isManagedBy($request->user())) {
+            return Inertia::render('events/expired', [
+                'title' => $event->title,
+                'slug' => $event->slug,
+                'ended_on' => $event->photosDeleteOn()?->copy()->subDay()->format('d/m/Y'),
+            ]);
+        }
+
         abort_unless($event->isViewableBy($request->user()), 404);
 
         // Usually done by the scheduler; here too, for the first visit after midnight.
@@ -129,6 +140,8 @@ class EventShowController extends Controller
                 'gift_display_mode' => $event->giftDisplayMode(),
                 'gift_message' => $event->giftSettings->gift_message ?: EventGiftSetting::DEFAULT_GIFT_MESSAGE,
                 'has_guestbook' => $event->hasFeature(Feature::Guestbook),
+                // "Feita com Wishlisti" on the footer: off with the Premium's design.
+                'show_signature' => ! $event->hasFeature(Feature::Design),
                 'mp_public_key' => $event->acceptsOnlineGifts() ? $event->paymentSettings->mp_public_key : null,
                 'rsvp_required_fields' => $event->rsvpRequiredFields(),
                 // Each field hidden, optional or required (the age too).
@@ -145,7 +158,12 @@ class EventShowController extends Controller
                 'rsvp_places_left' => $event->rsvpPlacesLeft(),
                 'rsvp_capacity_excludes_children' => $event->capacityExcludesChildren(),
             ],
-            'is_preview' => ! $event->is_published || $event->isArchived(),
+            'is_preview' => ! $event->is_published || $event->isArchived() || $event->hasExpired(),
+            // Why the hosts see it in preview: off the air after the event.
+            'expired' => $event->hasExpired() ? [
+                'since' => $event->photosDeleteOn()?->format('d/m/Y'),
+                'premium_url' => EventResource::getUrl('premium', ['record' => $event]),
+            ] : null,
             // The demo's bar: the moment shown and the way to the other one.
             'demo' => $event->is_demo ? [
                 'moment' => $demoAfter ? 'after' : 'before',

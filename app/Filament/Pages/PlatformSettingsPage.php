@@ -48,6 +48,7 @@ class PlatformSettingsPage extends Page
             'premium_date_window_days' => PlatformSettings::premiumDateWindowDays(),
             'free_photo_limit' => PlatformSettings::freePhotoLimit(),
             'free_photo_retention_days' => PlatformSettings::freePhotoRetentionDays(),
+            'premium_photo_limit' => PlatformSettings::premiumPhotoLimit(),
         ]);
     }
 
@@ -81,6 +82,13 @@ class PlatformSettingsPage extends Page
                             ->minValue(0)
                             ->required()
                             ->helperText('Até quantos dias, para mais ou para menos, o anfitrião pode mudar a data de um evento Premium. Além disso, só o admin muda.'),
+                        TextInput::make('premium_photo_limit')
+                            ->label('Fotos no Premium')
+                            ->suffix('fotos')
+                            ->integer()
+                            ->minValue(1)
+                            ->required()
+                            ->helperText('Quantas fotos um evento Premium pode ter, somando todos os álbuns. Evita que a galeria vire um armazenamento de arquivos. Eventos que já têm mais continuam com as que têm, só não enviam novas.'),
                     ]),
                 Section::make('Plano gratuito')
                     ->description('O que um evento sem o Premium pode ter.')
@@ -94,12 +102,12 @@ class PlatformSettingsPage extends Page
                             ->required()
                             ->helperText('Quantas fotos um evento gratuito pode ter na galeria. Eventos que já têm mais continuam com as fotos que têm, só não enviam novas.'),
                         TextInput::make('free_photo_retention_days')
-                            ->label('Fotos guardadas após o evento')
+                            ->label('Página e fotos no ar após o evento')
                             ->suffix('dias')
                             ->integer()
                             ->minValue(1)
                             ->required()
-                            ->helperText('Depois desse prazo, as fotos dos eventos que nunca foram Premium são apagadas. Os anfitriões recebem um e-mail 7 dias antes. Eventos sem data não perdem as fotos.'),
+                            ->helperText('Depois desse prazo, a página dos eventos que nunca foram Premium sai do ar para os convidados e as fotos são apagadas. Os anfitriões recebem um e-mail 7 dias antes e podem comprar o Premium mesmo depois do evento. Eventos sem data não expiram.'),
                     ]),
             ]);
     }
@@ -129,6 +137,7 @@ class PlatformSettingsPage extends Page
             'premium_date_window_days' => (int) $data['premium_date_window_days'],
             'free_photo_limit' => (int) $data['free_photo_limit'],
             'free_photo_retention_days' => (int) $data['free_photo_retention_days'],
+            'premium_photo_limit' => (int) $data['premium_photo_limit'],
         ]);
 
         if ($graceChanged) {

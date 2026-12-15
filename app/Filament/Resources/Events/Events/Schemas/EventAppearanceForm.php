@@ -84,12 +84,12 @@ class EventAppearanceForm
                             ->columnSpanFull(),
                         Select::make('font_family')
                             ->label('Fonte')
-                            ->options([
-                                'default' => 'Moderna',
-                                'script' => 'Manuscrita',
-                                'serif' => 'Elegante',
-                                'classic' => 'Clássica',
-                            ])
+                            ->options(EventAppearance::FONTS)
+                            // The special fonts are premium; a page already
+                            // using one keeps it.
+                            ->disableOptionWhen(fn (string $value, ?EventAppearance $record, $livewire): bool => ! in_array($value, self::allowedFonts(self::event($livewire), $record?->font_family), true))
+                            ->in(fn (?EventAppearance $record, $livewire): array => self::allowedFonts(self::event($livewire), $record?->font_family))
+                            ->helperText(fn ($livewire): ?string => self::event($livewire)?->hasFeature(Feature::Design) ? null : 'As fontes Manuscrita, Elegante e Clássica fazem parte do Premium.')
                             ->default('default')
                             ->native(false)
                             ->columnSpanFull(),
@@ -147,5 +147,28 @@ class EventAppearanceForm
         $color = strtolower((string) $color);
 
         return array_key_exists($color, EventAppearance::BUTTON_COLOR_PRESETS) ? $color : null;
+    }
+
+    /** The event being edited (the fields above sit on its appearance). */
+    private static function event(mixed $livewire): ?Event
+    {
+        $record = is_object($livewire) && method_exists($livewire, 'getRecord') ? $livewire->getRecord() : null;
+
+        return $record instanceof Event ? $record : null;
+    }
+
+    /**
+     * The fonts the host can pick: all of them with the Premium; otherwise
+     * the default one, and the one the page already uses.
+     *
+     * @return array<int, string>
+     */
+    public static function allowedFonts(?Event $event, ?string $current): array
+    {
+        if ($event?->hasFeature(Feature::Design)) {
+            return array_keys(EventAppearance::FONTS);
+        }
+
+        return array_values(array_unique(array_filter(['default', $current])));
     }
 }

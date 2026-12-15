@@ -317,7 +317,7 @@ class ManageEventGuests extends ManageRelatedRecords
                         ->visible(fn (Guest $record): bool => ! $record->trashed() && $record->name !== Guest::ANONYMIZED_NAME)
                         ->url(fn (Guest $record): string => $this->event()->whatsappShareUrl($record))
                         ->openUrlInNewTab(),
-                    Action::make('invite_link')
+                    $this->requiresGuestList(Action::make('invite_link')
                         ->label('Link do convite')
                         ->icon(Heroicon::OutlinedLink)
                         ->visible(fn (Guest $record): bool => ! $record->trashed() && $record->name !== Guest::ANONYMIZED_NAME)
@@ -331,7 +331,7 @@ class ManageEventGuests extends ManageRelatedRecords
                                 ->copyable(copyMessage: 'Link copiado'),
                         ])
                         ->modalSubmitAction(false)
-                        ->modalCancelActionLabel('Fechar'),
+                        ->modalCancelActionLabel('Fechar')),
                     $this->requiresGuestList(Action::make('companions')
                         ->label('Acompanhantes')
                         ->icon(Heroicon::OutlinedUsers)
