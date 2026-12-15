@@ -5,6 +5,7 @@ namespace Tests\Feature\Events;
 use App\Enums\Premium\Feature;
 use App\Models\Catalog\EventProduct;
 use App\Models\Events\Event;
+use App\Models\Guests\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -211,5 +212,15 @@ class EventShowControllerTest extends TestCase
         $this->actingAs($host)->get("/{$event->slug}");
 
         $this->assertSame(0, $event->fresh()->visits_count);
+    }
+
+    public function test_an_anonymous_givers_placeholder_name_does_not_prefill_the_forms(): void
+    {
+        $event = Event::factory()->create(['is_published' => true]);
+        $guest = $event->guests()->create(['name' => Guest::ANONYMOUS_GIVER_NAME]);
+
+        $this->withCookie(Guest::cookieName($event), $guest->identifier)
+            ->get("/{$event->slug}")
+            ->assertInertia(fn ($page) => $page->where('guest.name', ''));
     }
 }
