@@ -156,7 +156,7 @@ class DemoEventsTest extends TestCase
 
     public function test_a_gift_gets_a_pretend_order_and_nothing_is_saved(): void
     {
-        $product = $this->event->products()->where('price', 350)->firstOrFail();
+        $product = $this->event->products()->where('price', 480)->firstOrFail();
 
         $this->postJson('/demo-casamento/orders', [
             'guest' => ['name' => 'Visitante', 'whatsapp' => '(11) 98888-7777'],
@@ -165,7 +165,7 @@ class DemoEventsTest extends TestCase
         ])
             ->assertOk()
             ->assertJsonPath('order.id', 0)
-            ->assertJsonPath('order.total_amount', 700)
+            ->assertJsonPath('order.total_amount', 960)
             ->assertJsonPath('order.fulfillment', Order::FULFILLMENT_ONLINE);
 
         $this->postJson('/demo-casamento/orders', [

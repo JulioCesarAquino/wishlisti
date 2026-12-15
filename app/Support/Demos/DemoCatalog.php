@@ -66,7 +66,6 @@ class DemoCatalog
                 ['name' => 'Festa', 'start_time' => '18:30', 'address' => 'Jardim Botânico de São Paulo, Av. Miguel Estéfano, 3031 - Água Funda, São Paulo - SP', 'latitude' => -23.6403, 'longitude' => -46.6236],
             ],
             'products' => [
-                ['name' => 'Jantar romântico na lua de mel', 'description' => 'Uma noite especial à beira-mar em Fernando de Noronha.', 'price' => 350, 'quantity' => 4, 'image' => 'jantar'],
                 ['name' => 'Passeio de barco', 'description' => 'Um dia inteiro navegando e mergulhando nas piscinas naturais.', 'price' => 480, 'quantity' => 2, 'image' => 'barco'],
                 ['name' => 'Cota para as passagens', 'description' => 'Ajude a gente a chegar ao paraíso.', 'price' => 200, 'quantity' => 15, 'image' => 'passagens'],
                 ['name' => 'Air fryer', 'description' => 'Para os jantares rápidos da vida de casados.', 'price' => 420, 'quantity' => 1, 'image' => 'air-fryer'],
@@ -134,7 +133,7 @@ class DemoCatalog
                 ['name' => 'Banheira com trocador', 'description' => 'Para o banho mais gostoso do dia.', 'price' => 380, 'quantity' => 1, 'image' => 'banheira'],
                 ['name' => 'Carrinho de passeio', 'description' => 'Para os passeios no parque.', 'price' => 1200, 'quantity' => 1, 'image' => 'carrinho'],
                 ['name' => 'Babá eletrônica', 'description' => 'Com câmera, para os pais dormirem um pouco.', 'price' => 450, 'quantity' => 1, 'image' => 'baba'],
-                ['name' => 'Mordedores e chocalhos', 'description' => 'Kit sensorial para os primeiros meses.', 'price' => 60, 'quantity' => 3, 'image' => 'mordedores'],
+                ['name' => 'Kit de chupetas', 'description' => 'Bico de silicone, do tamanho certo para cada fase.', 'price' => 60, 'quantity' => 3, 'image' => 'chupetas'],
                 ['name' => 'Livros de pano', 'description' => 'As primeiras histórias do Theo.', 'price' => 70, 'quantity' => 2, 'image' => 'livros'],
             ],
             'messages' => [
