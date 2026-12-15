@@ -2,12 +2,16 @@
 
 namespace Tests\Feature\Trash;
 
+use App\Filament\Resources\Events\Events\Pages\EditEvent;
 use App\Models\Catalog\EventProduct;
 use App\Models\Events\Event;
 use App\Models\Guests\Guest;
 use App\Models\Orders\Order;
 use App\Models\Orders\OrderItem;
+use App\Models\Premium\PremiumPurchase;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class TrashPurgeCommandTest extends TestCase
@@ -65,5 +69,53 @@ class TrashPurgeCommandTest extends TestCase
         $this->assertNull(Event::withTrashed()->find($event->id));
         $this->assertSame(0, Guest::withTrashed()->count());
         $this->assertSame(0, EventProduct::withTrashed()->count());
+    }
+
+    private function purchase(Event $event, string $status): PremiumPurchase
+    {
+        return PremiumPurchase::query()->forceCreate([
+            'event_id' => $event->id,
+            'user_id' => $event->user_id,
+            'amount' => 39.90,
+            'event_date' => '2026-10-01',
+            'status' => $status,
+        ]);
+    }
+
+    public function test_an_event_with_a_paid_premium_stays_in_the_trash(): void
+    {
+        $event = Event::factory()->create();
+        $this->purchase($event, PremiumPurchase::STATUS_PAID);
+        $this->travelTo(now()->subDays(31), fn () => $event->delete());
+
+        $this->artisan('trash:purge')->assertSuccessful();
+
+        $this->assertNotNull(Event::withTrashed()->find($event->id));
+        $this->assertSame(1, PremiumPurchase::count());
+    }
+
+    public function test_unpaid_premium_purchases_go_with_the_event(): void
+    {
+        $event = Event::factory()->create();
+        $this->purchase($event, PremiumPurchase::STATUS_FAILED);
+        $this->travelTo(now()->subDays(31), fn () => $event->delete());
+
+        $this->artisan('trash:purge')->assertSuccessful();
+
+        $this->assertNull(Event::withTrashed()->find($event->id));
+        $this->assertSame(0, PremiumPurchase::count());
+    }
+
+    public function test_the_admin_cannot_delete_for_good_an_event_with_a_paid_premium(): void
+    {
+        $event = Event::factory()->create();
+        $this->purchase($event, PremiumPurchase::STATUS_PAID);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+            ->callAction('forceDelete')
+            ->assertNotified('Este evento não pode ser excluído definitivamente');
+
+        $this->assertNotNull(Event::withTrashed()->find($event->id));
     }
 }

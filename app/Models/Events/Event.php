@@ -1066,6 +1066,15 @@ class Event extends Model
      * Events with paid orders are part of the host's financial history:
      * the host can archive them, and only the admin can delete them.
      */
+    /**
+     * A paid Premium purchase is the platform's own sales record: the
+     * event that holds it is never deleted for good.
+     */
+    public function hasPaidPremium(): bool
+    {
+        return $this->premiumPurchases()->where('status', PremiumPurchase::STATUS_PAID)->exists();
+    }
+
     public function hasPaidOrders(): bool
     {
         return $this->orders()->where('status', Order::STATUS_PAID)->exists();
