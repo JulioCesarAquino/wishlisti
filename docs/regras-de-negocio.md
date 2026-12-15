@@ -80,6 +80,8 @@ Para instalação, stack e arquitetura, veja o [README](../README.md).
 
 **RN-11. Slug:** gerado a partir do título quando o anfitrião não informa um. É único no sistema **inclusive entre eventos na lixeira**. Se já existir, recebe o sufixo `-2`, `-3`, … Endereços do próprio site e das demos (`admin`, `cadastro`, `demo-casamento`…) são reservados: o slug gerado pula para o sufixo, e o digitado é recusado. — `Event::RESERVED_SLUGS`
 
+**RN-12a. Um local no gratuito.** O evento gratuito tem uma localização. Mais de uma (cerimônia e festa em lugares diferentes, cada uma com horário, mapa e link próprio) é o recurso Premium "Vários locais". O painel não oferece "Adicionar localização" e o servidor recusa o segundo local. Um evento que já tinha mais locais (de antes da regra, ou de quando era Premium) continua com todos, só não adiciona novos. Os eventos que já tinham o Premium ganharam o recurso com a mesma validade. — `Event::canAddLocation()`, `locationLimit()`, `EventLocation`
+
 **RN-12. Endereço é obrigatório.** Latitude e longitude são opcionais, mas uma exige a outra. O botão "Usar minha localização atual" faz o seguinte:
 
 - preenche as coordenadas pelo navegador;
@@ -91,7 +93,7 @@ O mapa da página pública marca o local com um **pin**, pelas coordenadas ou, s
 
 **RN-13. Quem vê a página pública `/{slug}`:**
 
-- evento **publicado** e **não arquivado**: qualquer pessoa;
+- evento **publicado** e **não arquivado**: qualquer pessoa — no gratuito, até o fim do prazo após o evento (RN-17a);
 - evento **não publicado** ou **arquivado**: só o dono e o admin, em "modo prévia";
 - evento **na lixeira**: ninguém ("não encontrado").
 
@@ -125,10 +127,12 @@ O cartão com a foto (a imagem do link compartilhado) continua aparecendo, porqu
 
 — `Event::hasEnded()`, `closeTabsAfterEvent()`, `hasContentFor()`, `EventShowController`, `events:close-ended-tabs` (de hora em hora)
 
+**RN-17a. No gratuito, a página sai do ar depois do prazo.** A página e as fotos de um evento que nunca teve o Premium ficam no ar por **90 dias depois do evento** (o mesmo prazo das fotos, em **Configurações**). Depois disso, os convidados veem só "Esta página ficou no ar até dd/mm", com o convite para criar a própria página; confirmar presença, deixar recado e presentear deixam de funcionar. Os anfitriões continuam vendo a página, em modo prévia, com o botão para liberar o Premium. O Premium pode ser comprado **depois do evento** (RN-70): aí a página e as fotos voltam e ficam para sempre. Evento que já teve o Premium, mesmo vencido, nunca sai do ar. O aviso por e-mail, 7 dias antes, fala da página e das fotos. — `Event::hasExpired()`, `EventShowController`, `events/expired.tsx`
+
 **RN-18. Fotos e álbuns.** As fotos ficam na aba **Fotos** do evento, em álbuns, cada um com nome, ordem (arrastando as linhas) e fotos reordenáveis. A capa é a primeira foto, ou a que o anfitrião escolher.
 
 - **Sem o Premium "Álbuns de fotos":** um álbum só, que aparece na página como uma galeria simples, com até **10 fotos** por evento (o admin muda em **Configurações**). O limite vale para o evento todo e é conferido no servidor. Ao atingir o limite, o anfitrião vê "O plano gratuito permite até N fotos…".
-- **Com o Premium:** quantos álbuns e fotos quiser. Na página, com mais de um álbum, cada um aparece como um cartão com a capa na frente e até 3 fotos em leque atrás (lado a lado no computador, um embaixo do outro no celular). Clicar abre as fotos do álbum.
+- **Com o Premium:** quantos álbuns quiser e até **500 fotos** por evento, somando todos os álbuns (o admin muda em **Configurações**). O limite existe para a galeria não virar um armazenamento de arquivos; como no gratuito, um evento que já tem mais continua com as fotos que tem, só não envia novas. Na página, com mais de um álbum, cada um aparece como um cartão com a capa na frente e até 3 fotos em leque atrás (lado a lado no computador, um embaixo do outro no celular). Clicar abre as fotos do álbum.
 - **O que o evento já tem é mantido.** Um evento gratuito com mais fotos que o limite (de antes do limite, ou de quando era Premium) continua mostrando todas, mas não recebe novas até ficar abaixo do limite. Quando o Premium termina, os álbuns continuam na página como lembrança, mas não dá para criar novos.
 - **Download:** ao abrir uma foto, o botão com a nuvem baixa o arquivo original, pelo servidor (`/{slug}/fotos/{álbum}/{foto}`), para funcionar também no celular. Só baixa quem pode ver a página (RN-13).
 - A galeria antiga de cada evento virou o álbum "Galeria", com todas as fotos, na mesma ordem.
@@ -358,7 +362,7 @@ As regras valem também no servidor: os campos travados são sempre gravados a p
 
 **RN-70. O plano é por evento e por data:** pagamento único (R$ 39,90 por padrão), sem mensalidade. Ele é comprado para a data do evento e termina depois dela, para que uma compra não sirva, edição após edição, para outra festa:
 
-- só dá para comprar com a **data do evento preenchida e ainda não passada**; a compra guarda essa data;
+- só dá para comprar com a **data do evento preenchida**; a compra guarda essa data. Depois do evento, ainda dá para comprar: os recursos da festa seguem a validade normal (e podem já ter vencido), e a página e as fotos ficam guardadas para sempre (RN-17a). Um evento que já teve o Premium não compra de novo para a mesma data;
 - os recursos **do evento** valem até o fim do dia da **data do evento + a carência** (60 dias por padrão), no horário de Brasília. Os recursos **do anfitrião** (agenda de contatos) não terminam;
 - enquanto o Premium vale, o anfitrião só muda a data **dentro da janela** (90 dias por padrão, para mais ou para menos) em torno da data da compra, e não pode apagá-la. O fim do Premium acompanha a mudança. Além da janela, só o admin muda;
 - mudar a data **nunca traz de volta** um Premium que já terminou. A mudança feita pelo **admin** (um adiamento combinado) passa a ser a data da compra e pode trazê-lo de volta;
@@ -369,10 +373,17 @@ Compras feitas antes desta regra seguem a mesma conta: data do evento (ou, sem d
 
 **RN-71. O plano inclui:**
 
-- para **o evento**: Receber presentes online, Lista nominal de convidados, Lista de presentes completa, Mural de recados e Álbuns de fotos;
+- para **o evento**: Receber presentes online, Lista nominal de convidados, Lista de presentes completa, Mural de recados, Álbuns de fotos, Vários locais, Personalização completa (fontes especiais e página sem a assinatura "Feita com Wishlisti") e Vários coanfitriões. Os links pessoais de convite fazem parte da Lista nominal de convidados. Os eventos que já tinham o Premium ganharam os recursos novos com a mesma validade;
 - para **o anfitrião**: Agenda de contatos, que vale para todos os eventos dele.
 
 A lista fica em `config/premium.php`.
+
+**RN-71a. Limites do gratuito ligados ao Premium:**
+
+- **Fontes:** só a padrão (Moderna). Manuscrita, Elegante e Clássica são Premium; uma página que já usa uma delas continua com ela.
+- **Assinatura:** o rodapé leva "Feita com Wishlisti"; com o Premium, sai.
+- **Coanfitriões:** um, além do dono; mais são Premium. Os que já existem continuam.
+- **Link pessoal de convite** (o que já reconhece o convidado): Premium, com a Lista nominal. Sem ele, "Enviar convite pelo WhatsApp" manda o link geral do evento. Links já enviados continuam funcionando.
 
 **RN-72. O Premium é pago na conta Mercado Pago da plataforma** (`.env`), nunca na do anfitrião.
 

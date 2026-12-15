@@ -146,8 +146,11 @@ class EventGalleryService
                 continue;
             }
 
-            // Each photo takes a second or two on a small server.
-            set_time_limit(60);
+            // Each photo takes a second or two on a small server. Only on
+            // web requests: on the command line it would cap the whole run.
+            if (! app()->runningInConsole()) {
+                set_time_limit(60);
+            }
 
             try {
                 $this->render($path);

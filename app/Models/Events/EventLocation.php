@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * One of the places the event happens at ("Cerimônia", "Festa"…), with a
@@ -31,11 +32,22 @@ use Illuminate\Support\Str;
 #[Fillable(['name', 'start_time', 'slug', 'address', 'maps_url', 'latitude', 'longitude', 'position'])]
 class EventLocation extends Model
 {
+    /** A free event trying to have a second location. */
+    public const LIMIT_MESSAGE = 'Mais de um local faz parte do Premium. No plano gratuito, o evento tem um local só.';
+
     /** @use HasFactory<EventLocationFactory> */
     use HasFactory;
 
     protected static function booted(): void
     {
+        static::creating(function (EventLocation $location): void {
+            if (! $location->event->canAddLocation()) {
+                throw ValidationException::withMessages([
+                    'locations' => self::LIMIT_MESSAGE,
+                ]);
+            }
+        });
+
         // A blank or taken slug is derived from the name, unique within the
         // event — the link of a location already shared never changes on
         // its own, only if the host edits the slug.

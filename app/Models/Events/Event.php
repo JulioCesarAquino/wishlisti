@@ -184,9 +184,11 @@ class Event extends Model
     public function shareText(?Guest $guest = null): string
     {
         $url = route('events.show', ['event' => $this->slug]);
-        // Someone in particular gets their personal link: the page opens
-        // already knowing who they are.
-        $guestUrl = $guest?->setRelation('event', $this)->inviteUrl() ?? $url;
+        // Someone in particular gets their personal link (guest list
+        // premium): the page opens already knowing who they are.
+        $guestUrl = $guest && $this->hasFeature(Feature::GuestList)
+            ? $guest->setRelation('event', $this)->inviteUrl()
+            : $url;
         $message = trim((string) $this->share_message);
 
         if ($message === '' || ! $this->hasFeature(Feature::GuestList)) {
@@ -402,12 +404,13 @@ class Event extends Model
     }
 
     /**
-     * How many photos the gallery can hold: unlimited with the albums,
-     * the admin's free limit (Configurações) otherwise.
+     * How many photos the gallery can hold, in the whole event: the
+     * Premium's limit with the albums, the free one otherwise (both on
+     * Configurações).
      */
     public function photoLimit(): ?int
     {
-        return $this->hasFeature(Feature::Albums) ? null : PlatformSettings::freePhotoLimit();
+        return $this->hasFeature(Feature::Albums) ? PlatformSettings::premiumPhotoLimit() : PlatformSettings::freePhotoLimit();
     }
 
     /** Photos in all the albums — but the given one, as it's being saved. */
@@ -458,6 +461,46 @@ class Event extends Model
         }
 
         return $from->addDays(PlatformSettings::freePhotoRetentionDays());
+    }
+
+    /**
+     * Free events have a single location; more are premium. Locations
+     * added while the event was premium stay after it ends — just no new
+     * ones.
+     */
+    public function canAddLocation(): bool
+    {
+        return $this->hasFeature(Feature::Locations) || $this->locations()->doesntExist();
+    }
+
+    /**
+     * Free events have one co-host besides the owner; more are premium.
+     * Co-hosts added while the event was premium stay.
+     */
+    public function canAddCoHost(): bool
+    {
+        return $this->hasFeature(Feature::CoHosts) || $this->coHosts()->count() < 1;
+    }
+
+    /**
+     * How many locations the location form takes: any number with the
+     * Premium; otherwise one, or the ones the event already has.
+     */
+    public function locationLimit(): ?int
+    {
+        return $this->hasFeature(Feature::Locations) ? null : max(1, $this->locations()->count());
+    }
+
+    /**
+     * A free event's page goes off the air on the same day as its photos
+     * (photosDeleteOn()): guests see a short notice, the hosts still see
+     * the page. With the Premium — bought before or after — it stays.
+     */
+    public function hasExpired(): bool
+    {
+        $endsOn = $this->photosDeleteOn();
+
+        return $endsOn !== null && Carbon::now(self::TIMEZONE)->startOfDay()->gte($endsOn);
     }
 
     /**
@@ -910,7 +953,7 @@ class Event extends Model
 
     public function isViewableBy(?User $user): bool
     {
-        if ($this->is_published && ! $this->isArchived()) {
+        if ($this->is_published && ! $this->isArchived() && ! $this->hasExpired()) {
             return true;
         }
 

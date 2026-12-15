@@ -21,7 +21,7 @@ return [
     // How far the host can move a Premium event's date on their own.
     'date_window_days' => (int) env('PREMIUM_DATE_WINDOW_DAYS', 90),
 
-    'event_features' => [Feature::Payments, Feature::GuestList, Feature::FullGiftList, Feature::Guestbook, Feature::Albums],
+    'event_features' => [Feature::Payments, Feature::GuestList, Feature::FullGiftList, Feature::Guestbook, Feature::Albums, Feature::Locations, Feature::Design, Feature::CoHosts],
 
     'host_features' => [Feature::Contacts],
 
@@ -32,6 +32,10 @@ return [
     // Without Feature::Albums: a single gallery with at most this many
     // photos. The admin changes it on the panel (Configurações).
     'free_photo_limit' => (int) env('FREE_PHOTO_LIMIT', 10),
+
+    // With Feature::Albums: at most this many photos per event, so a gallery
+    // isn't used as cloud storage. The admin changes it on the panel.
+    'premium_photo_limit' => (int) env('PREMIUM_PHOTO_LIMIT', 500),
 
     // Without the Premium (ever): the gallery's photos are deleted this many
     // days after the event. The admin changes it on the panel.

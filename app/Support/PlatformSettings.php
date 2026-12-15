@@ -40,6 +40,15 @@ class PlatformSettings
     }
 
     /**
+     * Photos a Premium event's albums can hold: plenty for a party, not a
+     * cloud drive for R$ 39,90.
+     */
+    public static function premiumPhotoLimit(): int
+    {
+        return (int) (self::get('premium_photo_limit') ?? config('premium.premium_photo_limit'));
+    }
+
+    /**
      * Days a free event's photos stay after the event; Premium events keep
      * them for good (see Event::photosDeleteOn()).
      */

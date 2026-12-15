@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Free events keep their photos for a while after the event; Premium
- * events, for good (Event::photosDeleteOn()). A few days before, the hosts
- * are told, with the way to keep them; on the day, the photos go.
+ * Free events keep their page and photos for a while after the event;
+ * Premium events, for good (Event::photosDeleteOn(), hasExpired()). A few
+ * days before, the hosts are told, with the way to keep them; on the day,
+ * the photos go and the page leaves the air.
  */
 class FreeGalleryPurgeService
 {
@@ -27,7 +28,8 @@ class FreeGalleryPurgeService
     {
         $deleteOn = $event->photosDeleteOn();
 
-        if (! $deleteOn || $event->photos_purge_warned_at || $event->photoCount() === 0) {
+        // Only pages guests can see, or photos to lose.
+        if (! $deleteOn || $event->photos_purge_warned_at || (! $event->is_published && $event->photoCount() === 0)) {
             return false;
         }
 

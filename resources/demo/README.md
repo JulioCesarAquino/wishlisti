@@ -12,7 +12,6 @@ Depois de trocar uma imagem, rode `php artisan demos:sync` de novo. O comando re
 resources/demo/demo-casamento/
 ├── capa.jpg              ← capa da página (horizontal, 1600×1000 ou maior)
 ├── presentes/
-│   ├── jantar.jpg                  ← Jantar romântico na lua de mel
 │   ├── barco.jpg                   ← Passeio de barco
 │   ├── passagens.jpg               ← Cota para as passagens
 │   ├── air-fryer.jpg               ← Air fryer
@@ -39,7 +38,7 @@ resources/demo/demo-cha-de-bebe/
 │   ├── banheira.jpg                ← Banheira com trocador
 │   ├── carrinho.jpg                ← Carrinho de passeio
 │   ├── baba.jpg                    ← Babá eletrônica
-│   ├── mordedores.jpg              ← Mordedores e chocalhos
+│   ├── chupetas.jpg                ← Kit de chupetas
 │   ├── livros.jpg                  ← Livros de pano
 └── albuns/
     ├── Ensaio gestante/          ← quantas fotos quiser (a ordem segue o nome do arquivo)

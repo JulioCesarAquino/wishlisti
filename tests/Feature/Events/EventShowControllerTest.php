@@ -31,6 +31,7 @@ class EventShowControllerTest extends TestCase
     public function test_it_exposes_the_events_locations_in_order(): void
     {
         $event = Event::factory()->create(['is_published' => true]);
+        $event->grantFeature(Feature::Locations);
         $event->locations()->create(['name' => 'Festa', 'address' => 'Salão Azul', 'position' => 1]);
         $event->locations()->create([
             'name' => 'Cerimônia',
@@ -61,6 +62,7 @@ class EventShowControllerTest extends TestCase
         $this->travelTo(now()->setDate(2026, 10, 1));
 
         $event = Event::factory()->create(['is_published' => true, 'event_date' => '2026-10-30', 'event_time' => '16:00']);
+        $event->grantFeature(Feature::Locations);
         $event->locations()->create(['name' => 'Cerimônia', 'start_time' => '16:00', 'address' => 'Igreja', 'position' => 0]);
         $event->locations()->create(['name' => 'Festa', 'start_time' => '18:30', 'address' => 'Salão', 'position' => 1]);
         $event->locations()->create(['name' => 'Hotel', 'address' => 'Centro', 'position' => 2]);

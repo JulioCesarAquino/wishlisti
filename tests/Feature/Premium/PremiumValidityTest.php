@@ -164,7 +164,7 @@ class PremiumValidityTest extends TestCase
         $this->assertTrue($this->event->fresh()->hasFeature(Feature::Payments));
     }
 
-    public function test_the_premium_needs_a_date_that_has_not_passed(): void
+    public function test_the_premium_needs_a_date_and_after_the_event_it_keeps_the_keepsake(): void
     {
         $this->event->update(['event_date' => null]);
         $this->actingAs($this->host);
@@ -176,8 +176,10 @@ class PremiumValidityTest extends TestCase
 
         $this->event->update(['event_date' => '2026-10-01']);
 
+        // After the event, it's still for sale: it keeps the page and photos.
         Livewire::test(PurchaseEventPremium::class, ['record' => $this->event->getRouteKey()])
-            ->assertSee('A data deste evento já passou');
+            ->assertSee('Guarde a lembrança do evento')
+            ->assertDontSee('Antes de comprar');
 
         $this->assertSame(0, PremiumPurchase::count());
     }

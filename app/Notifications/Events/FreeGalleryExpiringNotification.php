@@ -12,8 +12,9 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
 
 /**
- * To each host, some days before a free event's photos are deleted (see
- * FreeGalleryPurgeService): when, and how to keep them — the Premium.
+ * To each host, some days before a free event's page and photos leave the
+ * air (see FreeGalleryPurgeService): when, and how to keep them — the
+ * Premium, which can be bought after the event too.
  */
 class FreeGalleryExpiringNotification extends Notification
 {
@@ -41,16 +42,19 @@ class FreeGalleryExpiringNotification extends Notification
         $count = $this->event->photoCount();
         $price = number_format(PlatformSettings::premiumPrice(), 2, ',', '.');
 
+        $photos = $count > 0 ? " e as {$count} fotos" : '';
+
         return $this->wishlistiMail($notifiable, ['mail.alert', 'mail.alert-text'], [
-            'subject' => "As fotos de {$title} serão apagadas em {$date}",
-            'preheader' => 'Libere o Premium para guardar as fotos para sempre.',
-            'badge' => 'Fotos do evento',
-            'intro' => 'No plano gratuito, as fotos ficam guardadas por '.PlatformSettings::freePhotoRetentionDays()
-                ." dias depois do evento. As {$count} fotos de {$title} serão apagadas em {$date}. "
-                ."Com o Premium (R$ {$price}, pagamento único), elas ficam na página para sempre. Se preferir, baixe as fotos antes dessa data.",
+            'subject' => "A página de {$title} sai do ar em {$date}",
+            'preheader' => 'Libere o Premium para guardar a página e as fotos para sempre.',
+            'badge' => 'Lembrança do evento',
+            'intro' => 'No plano gratuito, a página e as fotos ficam no ar por '.PlatformSettings::freePhotoRetentionDays()
+                ." dias depois do evento. A página de {$title}{$photos} saem do ar em {$date}. "
+                ."Com o Premium (R$ {$price}, pagamento único), tudo fica guardado para sempre, como lembrança."
+                .($count > 0 ? ' Se preferir, baixe as fotos antes dessa data.' : ''),
             'items' => [],
             'more' => 0,
-            'buttonLabel' => 'Guardar as fotos com o Premium',
+            'buttonLabel' => 'Guardar para sempre com o Premium',
             'link' => EventResource::getUrl('premium', ['record' => $this->event]),
             'reason' => 'Você recebeu este e-mail porque é anfitrião deste evento em',
         ]);

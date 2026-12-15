@@ -205,7 +205,7 @@ class EventAlbumsTest extends TestCase
         $this->assertSame(1, $this->event->albums()->count());
     }
 
-    public function test_a_premium_event_has_as_many_albums_and_photos_as_it_wants(): void
+    public function test_a_premium_event_has_many_albums_and_photos(): void
     {
         $this->event->grantFeature(Feature::Albums);
 
@@ -221,6 +221,23 @@ class EventAlbumsTest extends TestCase
 
         $this->assertSame(['Cerimônia', 'Festa'], $this->event->albums()->pluck('name')->all());
         $this->assertSame(6, $this->event->photoCount());
+    }
+
+    public function test_the_premium_also_has_a_limit_set_on_the_panel(): void
+    {
+        $this->event->grantFeature(Feature::Albums);
+        PlatformSettings::set(['premium_photo_limit' => 4]);
+        $album = $this->album($this->photos(4));
+
+        try {
+            $album->update(['photos' => [...$album->photos, ...$this->photos(1, 'extra')]]);
+            $this->fail('The fifth photo should have been refused.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('O Premium permite até 4 fotos', $exception->errors()['photos'][0]);
+        }
+
+        $this->assertSame(4, $this->event->fresh()->photoLimit());
+        $this->assertCount(4, $album->fresh()->photos);
     }
 
     public function test_when_the_premium_ends_the_albums_stay_on_the_page_but_no_new_ones(): void

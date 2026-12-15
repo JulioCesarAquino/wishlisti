@@ -61,6 +61,8 @@ type Props = {
     guest: Guest | null;
     messages: GuestMessage[];
     is_preview: boolean;
+    /** Off the air for guests, past its days after the event (free plan). */
+    expired: { since: string | null; premium_url: string } | null;
     /** A demonstration event (see Event::showDemoMoment()). */
     demo: DemoData | null;
     initial_section: Section | null;
@@ -104,6 +106,7 @@ export default function EventShow({
     guest,
     messages,
     is_preview,
+    expired,
     demo,
     initial_section,
     initial_location,
@@ -382,8 +385,20 @@ export default function EventShow({
             )}
             {is_preview && !demo && (
                 <div className="sticky top-0 z-50 bg-amber-500 px-4 py-2 text-center text-sm font-medium text-amber-950">
-                    Modo prévia — esta página ainda não está publicada e só você
-                    pode vê-la.
+                    {expired ? (
+                        <>
+                            Esta página saiu do ar para os convidados em{' '}
+                            {expired.since}. Só você a vê.{' '}
+                            <a
+                                href={expired.premium_url}
+                                className="font-semibold underline"
+                            >
+                                Libere o Premium para trazê-la de volta
+                            </a>
+                        </>
+                    ) : (
+                        'Modo prévia — esta página ainda não está publicada e só você pode vê-la.'
+                    )}
                 </div>
             )}
 

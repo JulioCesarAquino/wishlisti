@@ -20,6 +20,9 @@ enum Feature: string
     case FullGiftList = 'full_gift_list';
     case Guestbook = 'guestbook';
     case Albums = 'albums';
+    case Locations = 'locations';
+    case Design = 'design';
+    case CoHosts = 'co_hosts';
     case Contacts = 'contacts';
 
     public function label(): string
@@ -30,6 +33,9 @@ enum Feature: string
             self::FullGiftList => 'Lista de presentes completa',
             self::Guestbook => 'Mural de recados',
             self::Albums => 'Álbuns de fotos',
+            self::Locations => 'Vários locais',
+            self::Design => 'Personalização completa',
+            self::CoHosts => 'Vários coanfitriões',
             self::Contacts => 'Agenda de contatos',
         };
     }
@@ -38,10 +44,13 @@ enum Feature: string
     {
         return match ($this) {
             self::Payments => 'Convidados presenteiam com Pix, cartão ou boleto, e o dinheiro cai direto na conta Mercado Pago do anfitrião.',
-            self::GuestList => 'Libera para o anfitrião escolher os dados obrigatórios na confirmação de presença e pedir os dados de cada acompanhante.',
+            self::GuestList => 'Link pessoal de convite para cada convidado, que já o reconhece na página, e a escolha dos dados obrigatórios na confirmação de presença, com os dados de cada acompanhante.',
             self::Guestbook => 'Os convidados deixam recados de carinho na página, com ou sem presente, e o anfitrião escolhe quais aparecem para todos.',
             self::FullGiftList => 'Presentes personalizados (nome, foto e descrição livres), cotas com várias unidades e quantos itens quiser. No gratuito, a lista usa só itens do catálogo, uma unidade cada, até '.config('premium.free_gift_limit').' presentes.',
-            self::Albums => 'Organize as fotos do evento em álbuns, com capa e nome, e sem limite de fotos. No gratuito, as fotos ficam numa galeria só, com até '.PlatformSettings::freePhotoLimit().' fotos.',
+            self::Albums => 'Organize as fotos do evento em álbuns, com capa e nome, e até '.PlatformSettings::premiumPhotoLimit().' fotos. No gratuito, as fotos ficam numa galeria só, com até '.PlatformSettings::freePhotoLimit().' fotos.',
+            self::Locations => 'Cerimônia, festa, recepção: cada local com nome, horário, mapa e link próprio. No gratuito, o evento tem um local só.',
+            self::Design => 'Fontes especiais (manuscrita, elegante e clássica) e a página sem a assinatura "Feita com Wishlisti" no rodapé. No gratuito, a página usa a fonte padrão e leva a assinatura.',
+            self::CoHosts => 'Divida o evento com quantas pessoas quiser. No gratuito, o evento tem um coanfitrião além do dono.',
             self::Contacts => 'Agenda própria do anfitrião para guardar os convidados e reaproveitá-los nos próximos eventos.',
         };
     }
@@ -57,6 +66,9 @@ enum Feature: string
             self::FullGiftList => 'Monte a lista de presentes do seu jeito, sem limites',
             self::Guestbook => 'Guarde o carinho de cada convidado',
             self::Albums => 'Todas as fotos do evento, organizadas em álbuns',
+            self::Locations => 'Cerimônia num lugar, festa em outro: todos na página',
+            self::Design => 'Uma página com a cara do seu evento, sem a nossa marca',
+            self::CoHosts => 'Organize o evento junto com quem você quiser',
             self::Contacts => 'Sua agenda de convidados pronta para o próximo evento',
         };
     }
@@ -76,6 +88,7 @@ enum Feature: string
                 'Quem preferir pode presentear anonimamente, e você recebe do mesmo jeito',
             ],
             self::GuestList => [
+                'Link pessoal de convite para cada convidado: quem abre já é reconhecido na página',
                 'Escolha os dados obrigatórios: telefone, e-mail e/ou CPF',
                 'Receba o nome e o contato de cada acompanhante, não só a quantidade',
                 'Ideal para lista de portaria, buffet e controle de entrada',
@@ -93,8 +106,21 @@ enum Feature: string
             self::Albums => [
                 'Separe as fotos em álbuns, como "Cerimônia", "Festa" e "Making of"',
                 'Escolha a capa de cada álbum e a ordem em que aparecem',
-                'Quantas fotos quiser, sem o limite do plano gratuito',
+                'Até '.PlatformSettings::premiumPhotoLimit().' fotos no evento, bem além das '.PlatformSettings::freePhotoLimit().' do plano gratuito',
                 'Convidados baixam as fotos em alta qualidade',
+            ],
+            self::Locations => [
+                'Cadastre quantos locais precisar, cada um com nome e horário',
+                'A programação aparece na tela inicial ("Cerimônia 16h · Festa 18h30")',
+                'Cada local tem mapa, "Como chegar" e um link próprio para compartilhar',
+            ],
+            self::Design => [
+                'Fontes manuscrita, elegante e clássica para títulos e textos',
+                'Página sem a assinatura "Feita com Wishlisti" no rodapé',
+            ],
+            self::CoHosts => [
+                'Quantos coanfitriões quiser: noivos, pais, cerimonialista',
+                'Cada um com o próprio acesso ao painel do evento',
             ],
             self::Contacts => [
                 'Guarde os convidados de todos os seus eventos em um só lugar',
@@ -112,6 +138,9 @@ enum Feature: string
             self::FullGiftList => Heroicon::OutlinedSquaresPlus,
             self::Guestbook => Heroicon::OutlinedChatBubbleLeftRight,
             self::Albums => Heroicon::OutlinedPhoto,
+            self::Locations => Heroicon::OutlinedMapPin,
+            self::Design => Heroicon::OutlinedPaintBrush,
+            self::CoHosts => Heroicon::OutlinedUserGroup,
             self::Contacts => Heroicon::OutlinedBookOpen,
         };
     }
@@ -122,7 +151,7 @@ enum Feature: string
     public function appliesTo(): string
     {
         return match ($this) {
-            self::Payments, self::GuestList, self::FullGiftList, self::Guestbook, self::Albums => Event::class,
+            self::Payments, self::GuestList, self::FullGiftList, self::Guestbook, self::Albums, self::Locations, self::Design, self::CoHosts => Event::class,
             self::Contacts => User::class,
         };
     }

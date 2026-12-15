@@ -46,6 +46,14 @@ class EventAppearance extends Model
         '#8b2343' => 'Vinho',
     ];
 
+    /** The page's fonts; all but the default one are premium (Feature::Design). */
+    public const FONTS = [
+        'default' => 'Moderna',
+        'script' => 'Manuscrita',
+        'serif' => 'Elegante',
+        'classic' => 'Clássica',
+    ];
+
     /** Used while the host hasn't picked a button color. */
     public const DEFAULT_BUTTON_COLOR = '#2f855a';
 

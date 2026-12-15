@@ -125,8 +125,9 @@ class PremiumPurchaseStoreService
     }
 
     /**
-     * The Premium is bought for the event's date, so it needs one — and not
-     * one already gone (there'd be little left to enjoy).
+     * The Premium is bought for the event's date, so it needs one. After
+     * the event it can still be bought — it keeps the page and the photos
+     * for good — unless the event already had it.
      */
     public static function cannotBuyReason(Event $event): ?string
     {
@@ -134,8 +135,8 @@ class PremiumPurchaseStoreService
             return 'Informe a data do evento antes de comprar o Premium: ele vale para essa data.';
         }
 
-        if ($event->event_date->toDateString() < now(Event::TIMEZONE)->toDateString()) {
-            return 'A data deste evento já passou. Para comprar o Premium, atualize a data do evento.';
+        if ($event->hasEnded() && $event->keepsPhotos()) {
+            return 'Este evento já teve o Premium: a página e as fotos ficam guardadas para sempre. Vai fazer outra festa? Crie um novo evento para ela.';
         }
 
         return null;

@@ -36,6 +36,8 @@ export type GalleryAlbum = {
 export type FontFamily = 'default' | 'script' | 'serif' | 'classic';
 
 export type EventData = {
+    /** The footer's "Feita com Wishlisti" (off with the Premium). */
+    show_signature: boolean;
     slug: string;
     type: string;
     title: string;

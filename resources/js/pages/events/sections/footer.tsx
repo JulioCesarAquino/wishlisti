@@ -101,18 +101,21 @@ export function Footer({ event }: { event: EventData }) {
 
             {/* The platform's signature: a quiet line in the page's own
                 colors, for guests who'd like a page like this one. The ref
-                tells the admin which event brought them. */}
-            <p className="mt-6 text-xs opacity-60">
-                <a
-                    href={`/?ref=${encodeURIComponent(event.slug)}`}
-                    target="_blank"
-                    rel="noopener"
-                    className="underline-offset-4 hover:underline"
-                    style={bodyTextStyle(event)}
-                >
-                    Feita com Wishlisti · Crie a página do seu evento
-                </a>
-            </p>
+                tells the admin which event brought them. Premium events
+                can do without it. */}
+            {event.show_signature && (
+                <p className="mt-6 text-xs opacity-60">
+                    <a
+                        href={`/?ref=${encodeURIComponent(event.slug)}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="underline-offset-4 hover:underline"
+                        style={bodyTextStyle(event)}
+                    >
+                        Feita com Wishlisti · Crie a página do seu evento
+                    </a>
+                </p>
+            )}
         </footer>
     );
 }
