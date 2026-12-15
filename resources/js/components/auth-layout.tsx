@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 
 const BENEFITS = [
     'Página com capa, cores e contagem regressiva',
@@ -38,10 +38,10 @@ export default function AuthLayout({
                     />
                     <Link
                         href="/"
-                        className="relative flex items-center gap-2 text-lg font-semibold"
+                        className="relative"
+                        aria-label="Wishlisti, página inicial"
                     >
-                        <AppLogoIcon className="size-7 text-amber-400" />
-                        Wishlisti
+                        <AppLogo dark />
                     </Link>
                     <div className="relative">
                         <h2 className="font-display text-4xl leading-tight font-semibold text-balance">
@@ -76,10 +76,10 @@ export default function AuthLayout({
                     <div className="w-full max-w-md">
                         <Link
                             href="/"
-                            className="mb-8 flex items-center justify-center gap-2 text-lg font-semibold lg:hidden"
+                            className="mb-8 flex justify-center lg:hidden"
+                            aria-label="Wishlisti, página inicial"
                         >
-                            <AppLogoIcon className="size-7 text-amber-500" />
-                            Wishlisti
+                            <AppLogo />
                         </Link>
 
                         <h1 className="font-display text-3xl font-semibold">

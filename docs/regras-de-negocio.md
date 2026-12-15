@@ -469,7 +469,7 @@ Assim, quem já era premium não perdeu nada nem é cobrado de novo.
 - o anfitrião **não exclui**, **arquiva**: o evento sai da lista e a página fica inacessível para os convidados (RN-13). Pode desarquivar quando quiser;
 - sem presentes pagos, o evento vai para a lixeira normalmente.
 
-**RN-101. Só o admin exclui um evento de vez**, com tudo o que há nele: convidados, presentes, pedidos (inclusive pagos), recados e configurações. O histórico financeiro do evento se perde.
+**RN-101. Só o admin exclui um evento de vez**, com tudo o que há nele: convidados, presentes, pedidos (inclusive pagos), recados e configurações. O histórico financeiro do evento se perde. A exceção é o evento com compra do Premium paga: ele não pode ser excluído de vez, porque a compra é registro de venda da plataforma; fica na lixeira ou arquivado.
 
 **RN-102. Anfitrião cujos eventos têm pedidos não pode ser excluído.** Excluir um anfitrião exclui os eventos dele.
 
@@ -478,6 +478,7 @@ Assim, quem já era premium não perdeu nada nem é cobrado de novo.
 **RN-104. Limpeza automática da lixeira** (`trash:purge`, diária): exclui de vez o que está na lixeira há **mais de 30 dias**, com estas ressalvas:
 
 - **nunca** exclui o que tem pedido pago, que fica guardado e oculto;
+- **nunca** exclui evento com compra do Premium paga, que é registro de venda da plataforma; compras não pagas (abandonadas ou recusadas) vão junto com o evento;
 - presente que está em algum pedido não é excluído;
 - pedidos não pagos do convidado (checkouts abandonados) vão junto;
 - reservas ativas do convidado são canceladas, e o item volta à lista.

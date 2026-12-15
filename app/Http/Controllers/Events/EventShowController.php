@@ -197,7 +197,9 @@ class EventShowController extends Controller
                     'is_sold_out' => $product->isSoldOut(),
                 ]),
             'guest' => $guest ? [
-                'name' => $guest->name,
+                // An anonymous giver's placeholder isn't their name: the
+                // forms (message, RSVP, gifts) start blank.
+                'name' => $guest->name === Guest::ANONYMOUS_GIVER_NAME ? '' : $guest->name,
                 'whatsapp' => $guest->whatsapp,
                 'email' => $guest->email,
                 'cpf' => $guest->cpf,

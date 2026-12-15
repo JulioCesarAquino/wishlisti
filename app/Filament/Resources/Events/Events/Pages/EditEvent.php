@@ -80,6 +80,18 @@ class EditEvent extends EditRecord
                     ->label('Excluir definitivamente')
                     ->modalDescription('Exclui o evento com TUDO o que está ligado a ele — convidados, presentes e pedidos, inclusive os pagos. O histórico financeiro do evento se perde e não há como desfazer.')
                     ->visible(fn (): bool => (bool) auth()->user()?->isAdmin())
+                    ->before(function (ForceDeleteAction $action, Event $record): void {
+                        if ($record->hasPaidPremium()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Este evento não pode ser excluído definitivamente')
+                                ->body('Ele tem uma compra do Premium paga, que é registro de venda da plataforma. O evento pode continuar na lixeira ou arquivado.')
+                                ->persistent()
+                                ->send();
+
+                            $action->cancel();
+                        }
+                    })
                     ->using(fn (Event $record, EventDestroyService $service) => $service->execute($record)),
             ]),
         ];

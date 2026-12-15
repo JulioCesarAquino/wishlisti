@@ -32,21 +32,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(SignInRedirect::class)
             ->passwordReset()
-            ->brandLogo(fn () => new HtmlString(
-                '<div style="display:flex;flex-direction:column;align-items:center;height:100%">'
-                .'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#F59E0B" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" style="height:65%;width:auto">'
-                .'<rect x="9.9" y="1.4" width="1.4" height="3" rx="0.7" />'
-                .'<rect x="12.7" y="1.4" width="1.4" height="3" rx="0.7" />'
-                .'<ellipse cx="12" cy="5.6" rx="3.8" ry="1.2" />'
-                .'<path d="M8.2 5.6 V9.6 M15.8 5.6 V9.6" />'
-                .'<ellipse cx="12" cy="9.6" rx="6.3" ry="1.5" />'
-                .'<path d="M5.7 9.6 V14.6 M18.3 9.6 V14.6" />'
-                .'<ellipse cx="12" cy="14.6" rx="9.3" ry="1.7" />'
-                .'<path d="M2.7 14.6 V20.3 Q12 23.7 21.3 20.3 V14.6" />'
-                .'</svg>'
-                .'<span style="font-family:\'Dancing Script\',cursive;font-weight:700;font-size:1.9rem;line-height:1;color:#F59E0B;transform:skewX(-10deg);margin-top:0.2rem">Wishlisti</span>'
-                .'</div>',
-            ))
+            // The cake over the name (resources/views/filament/brand-logo.blade.php),
+            // cream on the dark theme.
+            ->brandLogo(fn () => view('filament.brand-logo', ['dark' => false]))
+            ->darkModeBrandLogo(fn () => view('filament.brand-logo', ['dark' => true]))
             ->brandLogoHeight('5.5rem')
             // The event's pages have a menu of their own: the panel's can
             // shrink to its icons to give the content room.
@@ -92,7 +81,7 @@ class AdminPanelProvider extends PanelProvider
                 fn () => new HtmlString(
                     '<link rel="preconnect" href="https://fonts.googleapis.com">'
                     .'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-                    .'<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">'
+                    .'<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap" rel="stylesheet">'
                     .'<style>'
                     .'.fi-sidebar-header-logo-ctn .fi-logo, .fi-topbar .fi-logo { height: 2.5rem !important; }'
                     .'.fi-sidebar-header-logo-ctn .fi-logo span, .fi-topbar .fi-logo span { font-size: 1.05rem !important; margin-top: 0 !important; }'
