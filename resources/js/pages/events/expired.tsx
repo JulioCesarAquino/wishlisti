@@ -45,7 +45,7 @@ export default function Expired({ title, slug, ended_on }: Props) {
                             href={`/?ref=${encodeURIComponent(slug)}`}
                             className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2a211b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3a2e25]"
                         >
-                            <AppLogoIcon className="size-4 text-amber-400" />
+                            <AppLogoIcon className="h-4 w-auto text-[#F4F1EC]" />
                             Crie a página do seu evento
                         </a>
                     </div>

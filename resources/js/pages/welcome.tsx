@@ -24,7 +24,7 @@ import {
     Wifi,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { useAttribution } from '@/lib/attribution';
 import { cn } from '@/lib/utils';
 
@@ -328,12 +328,8 @@ export default function Welcome({ demos, pricing }: Props) {
                     )}
                 >
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                        <Link
-                            href="/"
-                            className="flex items-center gap-2 text-lg font-semibold"
-                        >
-                            <AppLogoIcon className="size-7 text-amber-500" />
-                            Wishlisti
+                        <Link href="/" aria-label="Wishlisti, página inicial">
+                            <AppLogo />
                         </Link>
                         <nav className="flex items-center gap-1 text-sm sm:gap-3">
                             <a
